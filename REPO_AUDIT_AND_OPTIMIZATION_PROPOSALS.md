@@ -1,14 +1,14 @@
-# Kinematics Studio: bug audit and optimization proposals
+# Mimo: bugs and proposed improvements
 
 **Reviewed:** 21 November 2026. **Status:** proposals awaiting approval; application code and shipped binaries unchanged.
 
-Root: `<repository-root>`. This folder has no `.git` directory. Reviewed source fingerprints are recorded in [audit/source-sha256.json](audit/source-sha256.json). Findings apply to this source snapshot, not a verified installed application.
+This report covers the source reviewed on 21 November 2026, before this folder was made into a Git repository. The [source fingerprints](audit/source-sha256.json) identify that snapshot. The findings do not verify the installed app.
 
-## Executive assessment
+## Where things stand
 
-The architecture is reasonable: native acquisition is separate from Electron, disk writes are batched, UI telemetry is limited to 5 Hz, camera capture keeps only the latest frame, and desktop JSON export runs in a worker with stream backpressure. Keep these properties.
+The app already separates native recording from Electron, batches disk writes, limits UI telemetry to 5 Hz, keeps the latest camera frame, and exports desktop JSON in a worker with stream backpressure. Keep those parts.
 
-The first work should repair data loss, gesture state, process ownership, and misleading analytics. Optimizing incorrect measurements would preserve the wrong behavior more efficiently. There are **17 findings below**, including eight directly reproduced defect mechanisms. Other findings are explicitly marked as source-path conclusions; they have not all been reproduced in a running desktop app.
+Fix data loss, gesture state, worker lifetimes, and misleading analytics first. Speed improvements can come after the measurements are correct. There are **17 findings below**. Eight defect mechanisms were reproduced directly. The others are marked as conclusions from the source; they have not all been reproduced in the running desktop app.
 
 | Dimension | Assessment | Principal concern |
 |---|---|---|

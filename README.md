@@ -1,82 +1,84 @@
 # Mimo - Kinematics Studio
 
-Windows desktop telemetry and hands-free pointer control.
+Mimo is a Windows app for recording mouse movement and typing, looking at the data, and controlling the pointer through a webcam. The desktop app is called Kinematics Studio.
 
-## Key features
+## What it does
 
-- **Sampling modes:** Nominal 1 ms, 4 ms, and 10 ms fixed intervals, plus 1 ms Smart mode with a low-frequency idle heartbeat. The tracker blocks between deadlines and while paused. Actual timing depends on Windows scheduling.
-- **Mouse Kinematics**:
-  - Screen Coordinates ($X, Y$)
-  - Velocity vectors ($v_x, v_y$) and Speed ($v = \sqrt{v_x^2 + v_y^2}$ in px/s)
-  - Acceleration vectors ($a_x, a_y$) and Magnitude ($a = \sqrt{a_x^2 + a_y^2}$ in px/s²)
-  - Click count (Left, Right, Middle breakdown), instantaneous click rate (CPS over a 1s sliding window), scroll speed (wheel units/s & notches/s), and cumulative path distance.
-- **Keystroke Dynamics**:
-  - Key transitions (KeyDown, KeyUp) for all keys.
-  - **Dwell Time**: Key press duration from KeyDown to KeyUp.
-  - **Flight Time / Inter-Key Latency**: Interval between consecutive key releases and presses.
-- **Typing Kinematics Differential Chart**:
-  - Interactive visualization comparing real-time Dwell Time vs Flight Time distributions, illustrating how typing cadence and rhythm diverge between automatic fluid bursts and deliberate pauses.
-- **Buffered logging:** The tracker batches CSV writes and sends dashboard updates separately.
-- **Hands-free pointer:** The floating widget controls an OpenCV worker. Electron supervises camera startup and frame delivery. Blink and wink gestures request left and right clicks, respectively.
-- **Personalization:** Guided calibration stores its mapping separately. Training adjusts gesture and pointer parameters from sealed telemetry batches. The UI does not report an accuracy score.
-- **One-Click Export**:
-  - Daily CSV logs (`logs/kinematics_YYYY-MM-DD.csv`).
-  - In-app export to CSV and JSON.
+- Records mouse position, speed, acceleration, clicks, scrolling, and distance travelled.
+- Records key presses and releases, how long a key is held, and the time between releasing one key and pressing the next.
+- Shows the data in a dashboard and exports it as CSV or JSON.
+- Uses a webcam to move the pointer. Blinking requests a left click; winking requests a right click.
+- Has guided calibration and a training script that adjusts pointer and gesture parameters from recorded telemetry. These are separate steps. There is no validated accuracy score.
 
-## 📁 Project Structure
+The tracker has nominal 1 ms, 4 ms, and 10 ms sampling modes, plus a 1 ms Smart mode with an idle heartbeat. Actual timing depends on Windows scheduling. Selecting 1 ms does not establish that every sample arrives 1 ms apart.
 
-- `bin/tracker_v3.exe` — Generated .NET background tracker executable (build locally) (with click & scroll kinematics).
-- `src/Tracker.cs` — C# source code for configurable kinematics sampling.
-- `src/exportHelper.js` — Shared binary resolver and streaming CSV-to-JSON exporter.
-- `main.js` — Electron main process manager with lifecycle and process supervision.
-- `preload.js` — Secure Electron IPC bridge.
-- `renderer/` — Modern dark UI dashboard with HTML5 Canvas charts.
-- `web-server.js` — Lightweight fallback Node server for instant browser viewing.
-- `run.bat` — Single-click launcher.
+## Run it
 
-## 🛠️ How to Run
+You need Windows, Node.js with npm, Python on PATH, and the .NET Framework C# compiler. The tracker build command uses the compiler at `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe`.
 
-1. Open a terminal in this directory:
-   ```powershell
-   cd path\to\mimo
-   ```
-2. Install dependencies and build the tracker (Windows, Node.js/npm, Python and .NET Framework C# compiler required):
-   ```powershell
-   npm ci
-   python -m pip install -r requirements.txt
-   npm run tracker:build
-   ```
-3. Run via Electron:
-   ```bash
-   npm start
-   ```
-4. Or run the web dashboard:
-   ```bash
-   npm run web
-   ```
-   and navigate to `http://localhost:3838`.
+From the repository folder:
 
+```powershell
+npm ci
+python -m pip install -r requirements.txt
+npm run tracker:build
+npm start
+```
 
-Desktop exports take a snapshot through the last complete CSV line. Current native logs use UTC dates and include `Key_Event_Elapsed_MS` for hook-captured keyboard events. Legacy CSV files remain exportable. Python with OpenCV, NumPy, and SciPy must be available on PATH for eye control.
+For the browser dashboard:
 
+```powershell
+npm run web
+```
 
-## Build and verification
+Open `http://localhost:3838`. Build the native tracker before using either dashboard on a fresh clone.
 
-Run `npm run dist` to build the Windows installer and unpacked app under `dist/`.
-Python must remain available on PATH for the packaged eye-control worker.
-Run `node audit/verify_node.cjs` and `python audit/verify_python.py` for the existing
-isolated diagnostic probes. These probes report historical problem cases; their
-completion does not establish that all findings are resolved. The audit report and
-architecture document are historical context, not a current validation certificate.
-Live camera accuracy and loaded 1 ms timing require separate hardware validation.
+## Build the installer
 
-## Source distribution
+```powershell
+npm run dist
+```
 
-Telemetry, calibration profiles, personalized models, generated executables,
-installed dependencies and build outputs are excluded from Git. Build the native
-tracker before starting a fresh clone. Keyboard and mouse recording creates local
-personal data; review recording behavior before running the application.
-The package retains the internal name `kinematics-tracker` for application data compatibility.
+The Windows installer and unpacked app go into `dist/`. Python and the packages in `requirements.txt` must still be available on PATH for webcam control in the packaged app.
 
-`sync_installed_app.bat` is a legacy local deployment helper; it is excluded from
-this source distribution. Use the generated installer to update an installation.
+Use the installer to update an installation. `sync_installed_app.bat` is an old local helper and is excluded from this repository.
+
+## Where things are
+
+| File or folder | Purpose |
+|---|---|
+| `src/Tracker.cs` | Native mouse and keyboard tracker |
+| `src/eye_tracker.py` | Webcam tracking, pointer mapping, and gestures |
+| `src/train_personalized_model.py` | Parameter updates from recorded telemetry |
+| `src/exportHelper.js` | Tracker binary resolution and streaming exports |
+| `main.js` | Electron windows, IPC handlers, and worker processes |
+| `preload.js` | Bridge between the renderer and Electron |
+| `renderer/` | Dashboard, floating widget, and calibration UI |
+| `web-server.js` | Browser dashboard server |
+| `bin/tracker_v3.exe` | Generated tracker binary; build it locally |
+| `audit/` | Diagnostic probes and historical source fingerprints |
+
+The internal package name is still `kinematics-tracker` so the app keeps using its existing application data location.
+
+## Data and exports
+
+The app records keyboard and mouse activity. Check what it records before running it.
+
+Telemetry, calibration profiles, and personalized models stay out of Git, along with dependencies and generated builds. Native logs use UTC dates and include `Key_Event_Elapsed_MS` for keyboard events captured by the hook. Desktop exports stop at the last complete CSV line. Older CSV logs can still be exported.
+
+## Checks and known issues
+
+```powershell
+node audit/verify_node.cjs
+python audit/verify_python.py
+```
+
+These are diagnostic probes. Some reproduce known bugs, so a script finishing does not mean those bugs are fixed.
+
+The [audit report](REPO_AUDIT_AND_OPTIMIZATION_PROPOSALS.md) records the findings and proposed fixes. The [architecture notes](SYSTEM_ARCHITECTURE_AND_ENGINEERING_SPEC.md) describe an earlier snapshot and may differ from the current code. Neither document establishes that the app is fully validated.
+
+Live camera accuracy and timing under load still need hardware testing.
+
+## License
+
+[MIT](LICENSE).

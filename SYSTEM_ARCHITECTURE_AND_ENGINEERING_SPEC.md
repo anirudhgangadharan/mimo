@@ -1,20 +1,20 @@
-> Historical architecture notes. Verify behavior against the current source and README. Legacy sync instructions are not part of the supported build workflow.
+> These are older architecture notes. Use the source and README to check current behavior. The sync instructions below describe an old local workflow; use the installer for updates.
 
-# Kinematics Studio & Hands-Free Biometric Tracker
-## Comprehensive System Architecture, Mathematical Foundations, & Engineering Specification
+# Mimo: Kinematics Studio architecture
+## Architecture, maths, and implementation notes
 **Classification:** Project architecture notes
 **Document Version:** 2.4.0-PROD
 **Timestamp:** 2026-11-14
-**Target Audience:** Staff Engineers, Research Scientists, Applied ML Engineers, Distributed Systems & Windows Kernel Developers
+**Audience:** Developers working on the tracker, desktop app, and webcam controls
 
 
 > Historical specification. The current implementation uses a blocking native sampling timer and a Smart idle heartbeat, supervises camera frame delivery, and checks Windows click insertion results. Gesture training consumes sealed batches, while guided calibration owns its mapping file. The earlier in-sample MSE is no longer shown as validation. See README.md for current runtime requirements.
 
 ---
 
-## 1. Executive Summary & Mission Overview
+## 1. What the app does
 
-**Kinematics Studio** is a high-frequency, sub-millisecond biometric telemetry and hands-free assistive input platform designed for Windows 10/11 desktop environments. It delivers zero-latency mouse pointer control and gesture-driven interaction through non-invasive optical telemetry using consumer webcams, coupled with ultra-high-resolution $1000\text{ Hz}$ ($1\text{ ms}$) physical input hook captures.
+Mimo records mouse and keyboard activity and provides webcam-based pointer control on Windows. Kinematics Studio is the desktop app. The native tracker supports a nominal 1 ms sampling interval; actual timing depends on Windows scheduling. Pointer latency and camera accuracy have not been validated on hardware.
 
 ```
 +----------------------------------------------------------------------------------------------------+
@@ -27,12 +27,12 @@
 +------------------------------------+----------------------------------+----------------------------+
 ```
 
-### Core Innovations & Capabilities
-1. **$1000\text{ Hz}$ ($1\text{ ms}$) Hardware Hook Telemetry**: Native C# Win32 subsystem capturing sub-millisecond physical mouse velocity, acceleration, jerk, and keystroke dwell cadences.
-2. **Optical Head Kinematics**: Dual-stage filtering combining adaptive One-Euro filtering ($\beta=0.045$, $f_c=1.1\text{ Hz}$) and linear Kalman state estimation over Lucas-Kanade optical flow on facial landmark clusters.
-3. **Non-Linear Non-Euclidean Display Mapping**: Thin-Plate Spline (TPS) Radial Basis Function (RBF) interpolator eliminating 8-axis perimeter compression and reach deadzones.
-4. **Physiological Peak-Valley Gesture Classifier**: Resilient bilateral blink (Left Click) and unilateral wink (Right Click) classifier with eyelid phase-stagger absorption.
-5. **Self-Supervised Machine Learning Adaptation**: Dynamic parameter re-estimation from telemetry, deriving personalized thresholds for eye openness, corner acceleration, and motor compensation.
+### Main parts
+1. **Native tracker:** C# code records mouse and keyboard activity at configurable sampling intervals.
+2. **Webcam tracking:** Optical flow estimates head movement, with Kalman and One Euro filtering to smooth the pointer signal.
+3. **Pointer mapping:** A thin-plate spline RBF maps the tracking signal to screen coordinates.
+4. **Click gestures:** The classifier uses bilateral blinks and unilateral winks to request clicks. The audit documents known failure cases.
+5. **Personalization:** A training script adjusts pointer and gesture parameters from recorded telemetry. Its output is not a validated measure of accuracy.
 
 ---
 
@@ -271,7 +271,7 @@ class INPUT(ctypes.Structure):
 
 ---
 
-## 5. Chronological Engineering Forensics & Problem-Solution Matrix
+## 5. Earlier problems and changes
 
 The following table documents every failure mode encountered during development, along with root-cause forensics and implementations:
 
@@ -348,7 +348,7 @@ Smoothing parameter set to $\lambda = 0.0005$.
 
 ---
 
-## 8. Deployment, Packaging, & Developer Onboarding Protocol
+## 8. Build and setup notes
 
 ### Workspace & Storage Locations
 * **Development Workspace**: `<repository-root>`
