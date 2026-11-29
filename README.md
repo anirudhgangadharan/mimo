@@ -1,4 +1,4 @@
-# Mimo — Kinematics Studio
+# Mimo - Kinematics Studio
 
 Windows desktop telemetry and hands-free pointer control.
 
