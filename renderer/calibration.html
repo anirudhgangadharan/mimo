@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Personalized Eye & Nose Calibration</title>
+  <link rel="stylesheet" href="calibration.css">
+</head>
+<body>
+  <div class="calib-card" id="calibCard">
+    <div class="calib-header">
+      <div>
+        <div class="calib-badge" id="stepBadge">STEP 1 OF 12</div>
+        <h2 class="calib-title" id="stepTitle">Keep Eyes Naturally Open</h2>
+        <p class="calib-sub" id="stepHint">Look at the screen naturally to set your open-eye baseline</p>
+      </div>
+      <div class="calib-actions">
+        <button class="btn-skip" id="skipBtn">Skip</button>
+      </div>
+    </div>
+
+    <div class="canvas-stage" id="canvasStage">
+      <canvas id="calibCanvas" width="440" height="440"></canvas>
+    </div>
+
+    <!-- Complete Screen (Hidden until finished) -->
+    <div class="complete-stage" id="completeStage" style="display: none;">
+      <div class="success-ring">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <h3 class="complete-title">Calibration Complete!</h3>
+      <p class="complete-sub">Your personal eye thresholds and 8-axis screen reach are locked.</p>
+
+      <div class="complete-metrics">
+        <div class="metric-pill">
+          <span class="m-lbl">LEFT CLICK</span>
+          <span class="m-val">Both-Eyes Blink</span>
+        </div>
+        <div class="metric-pill">
+          <span class="m-lbl">RIGHT CLICK</span>
+          <span class="m-val">Right-Eye Wink</span>
+        </div>
+        <div class="metric-pill">
+          <span class="m-lbl">REACH</span>
+          <span class="m-val">100% Screen Corners</span>
+        </div>
+      </div>
+
+      <button class="btn-done" id="doneBtn">Start Tracking</button>
+    </div>
+
+    <div class="calib-footer" id="calibFooter">
+      <div class="progress-dots" id="progressDots"></div>
+      <div class="calib-note">Hold steady in each direction until the indicator turns green</div>
+    </div>
+  </div>
+
+  <script src="calibration.js"></script>
+</body>
+</html>

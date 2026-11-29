@@ -1,0 +1,68 @@
+{
+  "name": "kinematics-tracker",
+  "version": "1.1.1",
+  "description": "Continuous 1ms (1000Hz) Research-Grade Mouse & Keystroke Kinematics Tracker with Low-Overhead Logging & Analytics Studio",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "start:widget": "electron . --widget-only",
+    "tracker:build": "powershell -NoProfile -Command \"New-Item -ItemType Directory -Force bin | Out-Null; & 'C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe' /optimize+ /target:exe /out:bin/tracker_v3.exe src\\Tracker.cs; exit $LASTEXITCODE\"",
+    "tracker:run": "bin\\tracker_v3.exe logs 1MS_SMART",
+    "web": "node web-server.js",
+    "dist": "electron-builder --win"
+  },
+  "keywords": [
+    "kinematics",
+    "keystroke-dynamics",
+    "mouse-tracking",
+    "telemetry",
+    "1ms",
+    "1000hz"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.kinematics.studio",
+    "productName": "Kinematics Studio",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "src/exportHelper.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "bin/tracker_v3.exe",
+        "to": "bin/tracker_v3.exe"
+      },
+      {
+        "from": "src/eye_tracker.py",
+        "to": "src/eye_tracker.py"
+      },
+      {
+        "from": "src/train_personalized_model.py",
+        "to": "src/train_personalized_model.py"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Kinematics Studio"
+    }
+  }
+}

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Eye Control Widget</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <div class="widget-pill" id="widgetPill">
+    <div class="drag-grip" title="Drag to move widget">
+      <span class="status-dot" id="eyeDot"></span>
+    </div>
+
+    <div class="widget-info">
+      <div class="widget-header-row">
+        <span class="widget-title">Nose Pointer</span>
+        <div class="eye-gauges" id="eyeGauges" title="Live Eye Openness (Left / Right)">
+          <span class="eye-gauge" id="gaugeL">L: 100%</span>
+          <span class="eye-gauge" id="gaugeR">R: 100%</span>
+        </div>
+      </div>
+      <div class="widget-sub" id="eyeStatusText">Off • Blink / Wink</div>
+    </div>
+
+    <div class="widget-controls">
+      <button class="icon-btn" id="recenterBtn" title="Recalibrate 8-Axis Nose Tilt" disabled>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="12" r="7"></circle>
+          <circle cx="12" cy="12" r="2"></circle>
+          <line x1="12" y1="2" x2="12" y2="5"></line>
+          <line x1="12" y1="19" x2="12" y2="22"></line>
+          <line x1="2" y1="12" x2="5" y2="12"></line>
+          <line x1="19" y1="12" x2="22" y2="12"></line>
+        </svg>
+      </button>
+
+      <label class="switch" title="Toggle Nose Pointer (Both-Eyes Blink: Left Click • Right Wink: Right Click)">
+        <input type="checkbox" id="eyeToggle">
+        <span class="slider"></span>
+      </label>
+
+      <button class="icon-btn" id="openStudioBtn" title="Open Kinematics Studio">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+          <path d="M3 9h18"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <script src="widget.js"></script>
+</body>
+</html>

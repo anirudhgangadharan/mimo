@@ -1,0 +1,4 @@
+# Versions installed during the source preparation check; Windows Python required.
+numpy==2.4.1
+opencv-python==4.13.0.92
+scipy==1.17.1

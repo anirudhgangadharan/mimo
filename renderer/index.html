@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kinematics Studio — 1ms (1000Hz) Telemetry</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="pulse-ring" id="statusIndicator"></div>
+        <div>
+          <div class="brand-name">Kinematics Studio</div>
+          <div class="brand-sub" id="modeBadge">1000 Hz • 1 ms Smart</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="live">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+          Live Telemetry
+        </button>
+        <button class="nav-item" data-view="analytics">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="12" x2="16" y2="14"></line></svg>
+          Kinematics Deep-Dive
+        </button>
+        <button class="nav-item" data-view="logs">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+          Logs &amp; Export
+        </button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="section-label">Sampling Resolution</div>
+        <div class="mode-pills" id="modePills">
+          <button class="mode-pill active" data-mode="1MS_SMART" title="1000 Hz when active, 1 Hz idle compression">
+            <span>1 ms Smart</span>
+            <small>1000 Hz</small>
+          </button>
+          <button class="mode-pill" data-mode="1MS_RAW" title="Fixed 1 ms uncompressed stream">
+            <span>1 ms Raw</span>
+            <small>1000 Hz</small>
+          </button>
+          <button class="mode-pill" data-mode="4MS" title="Research sweet spot balancing tremor capture and storage">
+            <span>4 ms</span>
+            <small>250 Hz</small>
+          </button>
+          <button class="mode-pill" data-mode="10MS" title="Ultra-low storage mode">
+            <span>10 ms Eco</span>
+            <small>100 Hz</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-label">Nose Pointer & Clicks</div>
+        <div class="eye-sidebar-card">
+          <div class="eye-row">
+            <span class="eye-status-label" id="sidebarEyeState">Off • Blink / Wink</span>
+            <button id="sidebarEyeBtn" class="btn btn-xs btn-secondary">Turn On</button>
+          </div>
+          <div class="eye-row">
+            <button id="sidebarRecenterBtn" class="btn btn-xs btn-ghost" disabled>Recenter</button>
+            <button id="sidebarWidgetBtn" class="btn btn-xs btn-ghost">Toggle Widget</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-label">Personalized AI Model</div>
+        <div class="eye-sidebar-card">
+          <div class="eye-row">
+            <span class="eye-status-label" id="modelTrainedLabel" title="Learned model saved to disk. Retrained daily at 2:00 AM">Daily 2:00 AM Auto-Train</span>
+            <button id="trainModelBtn" class="btn btn-xs btn-primary">Train Now</button>
+          </div>
+          <div class="eye-row" style="font-size: 0.68rem; color: #94a3b8; justify-content: space-between;">
+            <span id="modelSamplesLabel">0 samples</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="control-row">
+          <button id="pauseBtn" class="btn btn-secondary btn-full">Pause Logging</button>
+        </div>
+        <div class="control-row two-col">
+          <button id="exportBtn" class="btn btn-primary">CSV</button>
+          <button id="exportJsonBtn" class="btn btn-secondary">JSON</button>
+        </div>
+        <div class="control-row two-col">
+          <button id="folderBtn" class="btn btn-ghost">Logs Dir</button>
+          <button id="quitBtn" class="btn btn-danger-ghost">Quit App</button>
+        </div>
+        <div class="tray-hint" id="trayHint">Closing window hides to tray</div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div>
+          <h1 class="view-title" id="viewTitle">Live Telemetry</h1>
+          <p class="view-subtitle" id="viewSubtitle">Sub-millisecond hook capture • 1 ms mouse kinematics • 1s buffered disk writes</p>
+        </div>
+        <div class="topbar-right">
+          <div class="status-msg" id="exportStatus"></div>
+          <div class="health-pill">
+            <span class="health-dot"></span>
+            <span id="rateBadge">1000 Hz Engine</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW 1: LIVE TELEMETRY -->
+      <section class="view active" id="view-live">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Session Elapsed</div>
+            <div class="kpi-value" id="elapsedVal">00:00:00</div>
+            <div class="kpi-sub" id="samplesVal">0 rows • 0 ticks</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">Mouse Velocity</div>
+            <div class="kpi-value c-teal" id="mouseSpeedVal">0 <span class="unit">px/s</span></div>
+            <div class="kpi-sub" id="mouseDistVal">Acc: 0 • Total: 0 px</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">Mouse Jerk &amp; Pos</div>
+            <div class="kpi-value c-amber" id="mouseJerkVal">0 <span class="unit">k px/s³</span></div>
+            <div class="kpi-sub" id="mousePosVal">Cursor: (0, 0)</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">Clicks &amp; Rate</div>
+            <div class="kpi-value c-rose" id="clicksVal">0 <span class="unit">(0.0 cps)</span></div>
+            <div class="kpi-sub" id="clicksBreakdownVal">L: 0 • R: 0 • M: 0</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">Scroll Speed</div>
+            <div class="kpi-value c-sky" id="scrollSpeedVal">0.0 <span class="unit">notches/s</span></div>
+            <div class="kpi-sub" id="scrollSubVal">0 u/s • Total: 0.0</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">Typing Cadence</div>
+            <div class="kpi-value c-indigo" id="keysVal">0 <span class="unit">(0 WPM)</span></div>
+            <div class="kpi-sub" id="dwellFlightMeanVal">Dwell: 0.0 ms • Flight: 0.0 ms</div>
+          </div>
+        </div>
+
+        <div class="viz-split">
+          <!-- Typing Kinematics Differential -->
+          <div class="panel panel-wide">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Typing Kinematics Differential</h2>
+                <p class="panel-desc">Keystroke Dwell Hold (cyan) vs Inter-Key Flight Latency (purple) with running mean baselines</p>
+              </div>
+              <div class="legend">
+                <span class="legend-item"><span class="dot c-bg-cyan"></span>Dwell</span>
+                <span class="legend-item"><span class="dot c-bg-purple"></span>Flight</span>
+                <span class="legend-item" id="lastKeyMetric">Last: 0 / 0 ms</span>
+              </div>
+            </div>
+            <div class="canvas-box">
+              <canvas id="typingChart"></canvas>
+              <div class="chart-tooltip" id="typingTooltip"></div>
+            </div>
+          </div>
+
+          <!-- Spatial Mouse Trajectory Pad -->
+          <div class="panel panel-side">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">2D Trajectory Pad</h2>
+                <p class="panel-desc">Velocity-colored micro-movements</p>
+              </div>
+              <div class="legend">
+                <span class="legend-item"><span class="dot c-bg-teal"></span>Slow</span>
+                <span class="legend-item"><span class="dot c-bg-amber"></span>Med</span>
+                <span class="legend-item"><span class="dot c-bg-rose"></span>Fast</span>
+              </div>
+            </div>
+            <div class="canvas-box">
+              <canvas id="trailCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Multi-Channel Mouse Oscilloscope -->
+        <div class="panel panel-osc">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Mouse Kinematics Oscilloscope</h2>
+              <p class="panel-desc">Real-time 1 ms velocity, acceleration, jerk, scroll speed, and click burst timeline</p>
+            </div>
+            <div class="channel-toggles">
+              <label class="ch-toggle"><input type="checkbox" id="chSpeed" checked><span class="dot c-bg-teal"></span>Velocity</label>
+              <label class="ch-toggle"><input type="checkbox" id="chAcc" checked><span class="dot c-bg-amber"></span>Accel</label>
+              <label class="ch-toggle"><input type="checkbox" id="chJerk"><span class="dot c-bg-indigo"></span>Jerk</label>
+              <label class="ch-toggle"><input type="checkbox" id="chScroll" checked><span class="dot c-bg-sky"></span>Scroll</label>
+              <label class="ch-toggle"><input type="checkbox" id="chClicks" checked><span class="dot c-bg-rose"></span>Clicks</label>
+            </div>
+          </div>
+          <div class="canvas-box">
+            <canvas id="mouseChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: KINEMATICS DEEP-DIVE -->
+      <section class="view" id="view-analytics">
+        <div class="analytics-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Dwell vs Flight Phase Plot</h2>
+                <p class="panel-desc">Maps typing motor fluency clusters (bottom-left = rapid bursts; upper-right = deliberate/hesitant input)</p>
+              </div>
+            </div>
+            <div class="canvas-box tall">
+              <canvas id="phaseChart"></canvas>
+            </div>
+          </div>
+
+          <div class="panel research-card">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Sampling Rate &amp; Literature Benchmark</h2>
+                <p class="panel-desc">Research-aligned configuration tradeoffs for continuous behavioral capture</p>
+              </div>
+            </div>
+            <div class="research-list">
+              <div class="research-item">
+                <div class="research-badge c-bg-teal">1 ms Smart (1000 Hz Active) — Default</div>
+                <p>Uses sub-millisecond Windows hooks (`WH_KEYBOARD_LL` &amp; `WH_MOUSE_LL`) plus a 1 ms multimedia timer (`timeBeginPeriod(1)`). Eliminates keystroke dwell/flight quantization jitter while compressing idle desk periods to 1 Hz heartbeats (~95% lower storage than raw 1000 Hz).</p>
+              </div>
+              <div class="research-item">
+                <div class="research-badge c-bg-indigo">1 ms Raw (1000 Hz Fixed Grid)</div>
+                <p>Records every 1 ms tick unconditionally (1,000 rows/s). Ideal for fixed-step time-series FFT/1D-CNN modeling where uniform grid spacing without interpolation is required.</p>
+              </div>
+              <div class="research-item">
+                <div class="research-badge c-bg-amber">4 ms Balanced (250 Hz)</div>
+                <p>Literature sweet spot for mouse kinematics: captures human hand micro-tremors (&lt; 20 Hz physiological band) while naturally attenuating high-frequency optical sensor jitter.</p>
+              </div>
+              <div class="research-item">
+                <div class="research-badge c-bg-sky">10 ms Eco (100 Hz)</div>
+                <p>Ultra-lightweight legacy interval for minimal background footprint when only macro cursor paths and approximate cadence are needed.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: LOGS & EXPORT -->
+      <section class="view" id="view-logs">
+        <div class="panel panel-full">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Recorded Daily Sessions</h2>
+              <p class="panel-desc" id="logsDirLabel">Directory: logs/</p>
+            </div>
+            <div class="header-btns">
+              <button id="refreshLogsBtn" class="btn btn-secondary">Refresh List</button>
+              <button id="openFolderBtn2" class="btn btn-primary">Open in Explorer</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="logs-table">
+              <thead>
+                <tr>
+                  <th>Session File</th>
+                  <th>Size</th>
+                  <th>Last Modified</th>
+                  <th class="text-right">Export Actions</th>
+                </tr>
+              </thead>
+              <tbody id="logsTableBody">
+                <tr><td colspan="4" class="empty-cell">Loading session logs...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

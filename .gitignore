@@ -1,0 +1,13 @@
+node_modules/
+dist/
+logs/
+bin/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+*.log
+audit/fixtures-*/
+audit/native-output/
+sync_installed_app.bat
